@@ -251,7 +251,15 @@ async function transcribe() {
     if (!res.ok) throw new Error(`Server error ${res.status}`);
     const data = await res.json();
     const text = data.transcription || data.text || '';
-    finishProgress(() => { setProcessingUI(false); showOutput(text); });
+    const sentiment = data.sentiment[0].label;
+    const score = data.sentiment[0].score.toFixed(2);
+    finishProgress(() => {
+    setProcessingUI(false);
+
+    const finalText = text + "\n\nSentiment: " + sentiment + " (" + score + ")";
+    showOutput(finalText);
+  });
+    // finishProgress(() => { setProcessingUI(false); showOutput(text); });
   } catch (err) {
     finishProgress(() => { setProcessingUI(false); showToast('Transcription failed: ' + err.message, 'error'); });
   }
